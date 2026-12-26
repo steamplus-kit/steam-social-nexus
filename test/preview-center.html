@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>SSC 预览夹具 · 视觉验证</title>
+<style>html,body{margin:0;height:100%;background:#0b0f16}</style>
+<script src="../libs/steam-social-core.lib.js"></script>
+<script src="../libs/steam-social-center.lib.js"></script>
+</head>
+<body>
+<script>
+'use strict';
+// ============ 模拟 Steam Web API ============
+const MINE = '76561190000000001';
+const DAY = 86400000;
+const now = Date.now();
+const FRIENDS = [
+  { id: '76561190000000101', name: '如果的事', state: 1, game: 'SAO Utils 2', av: 12, days: 820 },
+  { id: '76561190000000102', name: 'Xfinity', state: 1, game: '', av: 33, days: 640 },
+  { id: '76561190000000103', name: '常聚', state: 1, game: 'TBH: Task Bar Hero', av: 51, days: 512 },
+  { id: '76561190000000104', name: '孙想钱', state: 0, game: '', av: 5, days: 431 },
+  { id: '76561190000000105', name: '麒麟叙dayKyllnYu', state: 1, game: '', av: 60, days: 365 },
+  { id: '76561190000000106', name: 'ObsessionPlus', state: 0, game: '', av: 15, days: 300 },
+  { id: '76561190000000107', name: '快播', state: 0, game: '', av: 26, days: 240 },
+  { id: '76561190000000108', name: 'LAOLAODADA', state: 0, game: '', av: 3, days: 180 },
+  { id: '76561190000000109', name: 'WHFX', state: 0, game: '', av: 44, days: 120 },
+  { id: '76561190000000110', name: 'BlackThug', state: 0, game: '', av: 68, days: 60 },
+  { id: '76561190000000111', name: '恐惧缓慢地球', state: 0, game: '', av: 22, days: 30 },
+  { id: '76561190000000112', name: '私密老哥', state: 0, game: '', av: 9, days: 14 },
+];
+const NAMES = { [MINE]: '我自己' };
+FRIENDS.forEach((f) => { NAMES[f.id] = f.name; });
+const PRIVATE = new Set(['76561190000000112']);
+const G = (appid, name, pf, p2, icon) => ({ appid, name, playtime_forever: pf, playtime_2weeks: p2 || 0, img_icon_url: icon || '' });
+const GAMES_SEED = {
+  [MINE]: [G(570, 'Dota 2', 90000, 900), G(730, 'Counter-Strike 2', 50000, 0), G(108600, 'Starbound', 30000, 0), G(230290, 'Happy Wheels', 15000, 0)],
+  '76561190000000101': [G(570, 'Dota 2', 50000, 0), G(1245620, 'ELDEN RING', 30000, 0), G(387990, 'SAO Utils 2', 9000, 0)],
+  '76561190000000102': [G(387990, 'SAO Utils 2', 5000, 0), G(230290, 'Happy Wheels', 900, 0), G(570, 'Dota 2', 21000, 0)],
+  '76561190000000103': [G(2933620, 'TBH: Task Bar Hero', 8000, 0), G(35450, 'BikeKing', 700, 0)],
+  '76561190000000104': [G(570, 'Dota 2', 20000, 0), G(1245620, 'ELDEN RING', 15000, 0)],
+  '76561190000000105': [G(730, 'Counter-Strike 2', 33000, 0), G(570, 'Dota 2', 12000, 0), G(1091500, 'Sakura Dungeon', 4000, 0)],
+  '76561190000000106': [G(570, 'Dota 2', 70000, 0), G(730, 'Counter-Strike 2', 21000, 0), G(236390, 'EU IV', 9000, 0)],
+  '76561190000000107': [G(730, 'Counter-Strike 2', 44000, 0), G(570, 'Dota 2', 6000, 0)],
+  '76561190000000108': [G(251570, '7 Days to Die', 12000, 0), G(108600, 'Starbound', 3000, 0)],
+  '76561190000000109': [G(570, 'Dota 2', 8000, 0), G(1174180, '神都夜行录', 2400, 0)],
+  '76561190000000110': [G(271590, 'GTA V', 55000, 0), G(730, 'Counter-Strike 2', 12000, 0)],
+  '76561190000000111': [G(570, 'Dota 2', 1500, 0)],
+};
+const RECENT_SEED = {
+  [MINE]: [G(570, 'Dota 2', 90000, 900)],
+  '76561190000000101': [G(387990, 'SAO Utils 2', 9000, 1800), G(570, 'Dota 2', 50000, 1020), G(1245620, 'ELDEN RING', 30000, 360), G(230290, 'Happy Wheels', 900, 206)],
+  '76561190000000102': [G(1091500, 'Sakura Dungeon', 4000, 1002), G(230290, 'Happy Wheels', 900, 732), G(108600, 'Starbound', 3000, 732)],
+  '76561190000000103': [G(2933620, 'TBH: Task Bar Hero', 8000, 2322), G(35450, 'BikeKing', 700, 120), G(570, 'Dota 2', 21000, 234)],
+  '76561190000000104': [G(570, 'Dota 2', 20000, 1302), G(632360, 'DEATH OR ALIVE Xtreme Venus Vacation', 7000, 900), G(1245620, 'ELDEN RING', 15000, 432)],
+  '76561190000000105': [G(730, 'Counter-Strike 2', 33000, 660), G(570, 'Dota 2', 12000, 120)],
+  '76561190000000106': [G(570, 'Dota 2', 70000, 445), G(730, 'Counter-Strike 2', 21000, 222)],
+  '76561190000000107': [G(730, 'Counter-Strike 2', 44000, 590), G(251570, '7 Days to Die', 12000, 88)],
+  '76561190000000108': [G(251570, '7 Days to Die', 12000, 260)],
+  '76561190000000109': [G(1174180, '神都夜行录', 2400, 15)],
+  '76561190000000110': [G(271590, 'GTA V', 55000, 310)],
+};
+function route(urlStr) {
+  const url = new URL(urlStr);
+  const sid = url.searchParams.get('steamid');
+  if (url.pathname.includes('GetFriendList')) {
+    if (sid === MINE) {
+      return { friendslist: { friends: FRIENDS.map((f) => ({ steamid: f.id, friend_since: Math.floor((now - f.days * DAY) / 1000) })) } };
+    }
+    return { friendslist: { friends: [{ steamid: '90000000000000001' }, { steamid: '90000000000000002' }, { steamid: '90000000000000003' }, { steamid: '90000000000000004' }] } };
+  }
+  if (url.pathname.includes('GetPlayerSummaries')) {
+    const ids = url.searchParams.get('steamids').split(',');
+    return {
+      response: {
+        players: ids.map((id) => {
+          const f = FRIENDS.find((x) => x.id === id);
+          return {
+            steamid: id,
+            personaname: id === MINE ? '我自己' : (f ? f.name : id),
+            avatarfull: 'https://i.pravatar.cc/96?img=' + (f ? f.av : 8),
+            loccountrycode: 'CN',
+            personastate: f ? f.state : 1,
+            gameextrainfo: f ? f.game : '',
+          };
+        }),
+      },
+    };
+  }
+  if (url.pathname.includes('GetPlayerBans')) {
+    const ids = (url.searchParams.get('steamids') || '').split(',');
+    return { players: ids.map((id) => ({ SteamId: id, VACBanned: id === '76561190000000110', NumberOfVACBans: 1, NumberOfGameBans: 0, DaysSinceLastBan: 200, CommunityBanned: false, EconomyBan: 'none' })) };
+  }
+  if (url.pathname.includes('GetSteamLevel')) return { response: { player_level: sid === MINE ? 113 : 20 + (parseInt(sid.slice(-2), 10) % 90) } };
+  if (url.pathname.includes('GetOwnedGames')) {
+    if (PRIVATE.has(sid)) return { response: {} };
+    const games = GAMES_SEED[sid] || [];
+    return { response: { game_count: games.length, games } };
+  }
+  if (url.pathname.includes('GetRecentlyPlayedGames')) return { response: { games: RECENT_SEED[sid] || [] } };
+  // ---- 成就全量模式（有 key）：schema / player achievements / 免 key pct 字典 ----
+  if (url.pathname.includes('GetSchemaForGame')) {
+    const appid = Number(url.searchParams.get('appid'));
+    const f = achFixture(null, appid);
+    return { game: { availableGameStats: { achievements: f.defs.map((d) => ({
+      name: d.api_name, defaultvalue: 0, displayName: d.name, hidden: d.hidden ? 1 : 0,
+    })) } } };
+  }
+  if (url.pathname.includes('GetPlayerAchievements')) {
+    const appid = Number(url.searchParams.get('appid'));
+    if (PRIVATE.has(sid)) return { playerstats: { success: false } };
+    const f = achFixture(sid, appid);
+    return { playerstats: { success: true, gameName: 'Game ' + appid, achievements: f.defs.map((d) => ({
+      apiname: d.api_name, name: d.name,
+      achieved: f.unlocked.has(d.api_name) ? 1 : 0,
+      unlocktime: f.unlocked.get(d.api_name) || 0,
+    })) } };
+  }
+  if (url.pathname.includes('GetGlobalAchievementPercentagesForApp')) {
+    const appid = Number(url.searchParams.get('gameid'));
+    const f = achFixture(null, appid);
+    return { achievementpercentages: { achievements: f.defs.map((d) => ({ name: d.api_name, percent: String(f.pct[d.api_name]) })) } };
+  }
+  // ---- 通道 B：免 Key 全球档案（2.10.0 fetchAchGameMeta）----
+  if (url.pathname.includes('GetGameAchievements')) {
+    const appid = Number(url.searchParams.get('appid'));
+    const lang = url.searchParams.get('language');
+    const f = achFixture(null, appid);
+    return { response: { groups: [], achievements: f.defs.map((d, i) => ({
+      internal_name: d.api_name,
+      localized_name: lang === 'english' ? 'Achievement ' + (i + 1) : d.name,
+      localized_desc: lang === 'english' ? '' : '成就 ' + (i + 1) + ' 的描述',
+      icon: d.api_name + '.jpg', icon_gray: d.api_name + '_BW.jpg',
+      hidden: d.hidden, archived: false,
+      player_percent_unlocked: String(f.pct[d.api_name]),
+    })) } };
+  }
+  return {};
+}
+
+// 成就夹具：按 appid 生成确定性定义，按 sid+appid 生成解锁与时间（SSR 与 WebAPI 两路共用）
+function achFixture(sid, appid) {
+  const seed = (appid + (sid ? parseInt(sid.slice(-3), 10) : 0)) % 97;
+  const n = 8 + (appid % 40);
+  const defs = []; const pct = {}; const unlocked = new Map();
+  const nowSec = Math.floor(Date.now() / 1000);
+  for (let i = 1; i <= n; i++) {
+    const api = 'ACH_' + i;
+    defs.push({ api_name: api, name: '成就 ' + i, hidden: i % 17 === 0 });
+    const r = (i * 7 + appid) % 100;
+    pct[api] = r === 0 ? 0.3 : r < 5 ? r / 10 : r;
+    if (sid && (i * 13 + seed) % 3 !== 0) unlocked.set(api, nowSec - ((i + seed) % 10) * 3600);
+  }
+  return { defs, pct, unlocked };
+}
+
+const host = {
+  apiVersion: 1,
+  getApiKey: () => 'PREVIEW_KEY',
+  getMySteamId: () => MINE,
+  openFriend: (sid, name) => console.log('openFriend', sid, name),
+  showToast: (msg, type) => console.log('toast', type, msg),
+  gmFetchJson: (url) => Promise.resolve(route(url)),
+};
+
+const core = window.SteamSocialCore;
+const center = window.SteamSocialCenter;
+
+// ============ 成就 SSR 通路夹具（预览专用）============
+// 拦截 /profiles/<sid>/achievements/<appid>：返回带 valve-ssr-data 的假页面（三 query 全用 internal_key）。
+// 私密老哥(…112) → 403（验证 unknown ≠ 0）；其余按 sid+appid 生成确定性成就集。
+function achSsrHtml(sid, appid) {
+  const seed = (parseInt(sid.slice(-3), 10) + appid) % 97;
+  const n = 8 + ((appid + seed) % 40);
+  const defs = []; const ua = {}; const pct = {};
+  const nowSec = Math.floor(Date.now() / 1000);
+  for (let i = 1; i <= n; i++) {
+    const api = 'ACH_' + i;
+    defs.push({ internal_key: i, api_name: api, name: '成就 ' + i, hidden: i % 17 === 0, archived: (i === n && seed % 3 === 0) });
+    const r = (i * 7 + seed * 13) % 100;
+    pct[String(i)] = r === 0 ? 0.3 : r < 5 ? r / 10 : r;
+    if (r % 3 !== 0) ua[String(i)] = { internal_key: i, unlocked: true, unlock_time: nowSec - (r % 10) * 3600 };
+  }
+  const queries = [
+    { queryKey: ['achievements', appid, 'schema'], queryData: { groups: [{ achievements: defs }] } },
+    { queryKey: ['achievements', appid, 'user_achievements', sid], state: { data: { achievements: ua, groups: {} } } },
+    { queryKey: ['achievements', appid, 'globalpercentages'], queryData: { percentages: pct } },
+  ];
+  const payload = { renderContext: { queryData: JSON.stringify({ queries }) } };
+  return '<html><body><script type="application/json" id="valve-ssr-data">' + JSON.stringify(payload) + '<\/script></body></html>';
+}
+const origFetch = window.fetch ? window.fetch.bind(window) : null;
+window.fetch = async (input, init) => {
+  const u = String(typeof input === 'string' ? input : (input && input.url) || '');
+  const m = u.match(/\/profiles\/(\d{17})\/achievements\/(\d+)/);
+  if (m) {
+    if (m[1] === '76561190000000112') return { ok: false, status: 403, text: async () => '' };
+    return { ok: true, status: 200, text: async () => achSsrHtml(m[1], Number(m[2])) };
+  }
+  if (origFetch) return origFetch(input, init);
+  throw new Error('preview fetch 未路由: ' + u);
+};
+// 预览专用：给热门游戏/最近排行生成 SVG 字母图标（真实环境走 Steam CDN）
+const origAgg = core.dashAggregate.bind(core);
+const ICON_CACHE = new Map();
+function svgIcon(name, appid) {
+  const key = appid || name;
+  if (ICON_CACHE.has(key)) return ICON_CACHE.get(key);
+  const hue = (appid * 37) % 360;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" rx="7" fill="hsl(' + hue + ',55%,42%)"/><text x="16" y="21.5" font-size="15" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">' + String(name).slice(0, 1) + '</text></svg>';
+  const uri = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  ICON_CACHE.set(key, uri);
+  return uri;
+}
+core.dashAggregate = () => {
+  const d = origAgg();
+  const fix = (g) => { if (g.appid && !g.icon) g.icon = svgIcon(g.name, g.appid); };
+  d.hotGames.forEach(fix);
+  d.recentRank.forEach((r) => r.topGames.forEach(fix));
+  return d;
+};
+// 预览专用：成就图标也走 SVG 字母图标（夹具的假文件名在真实 CDN 上会 404，污染 console）
+core.achIconUrl = (appid, icon) => svgIcon(String(icon || appid), appid);
+
+// ============ 视觉验证阶段驱动器 ============
+window.__wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+window.__stage = async (n) => {
+  const q = (s) => document.querySelector(s);
+  if (n === 0) return 'dash';
+  if (n === 1) {
+    q('.ssc-top .ssc-tab[data-page="compare"]').click();
+    await __wait(60);
+    const sel = q('#ssc-pair');
+    sel.value = '76561190000000101';
+    q('#ssc-pair-go').click();
+    await __wait(1000);
+    return 'pair';
+  }
+  if (n === 2) {
+    const many = q('#ssc-many');
+    [MINE, '76561190000000101', '76561190000000102', '76561190000000105'].forEach((id) => {
+      const cb = many.querySelector('input[value="' + id + '"]');
+      if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change')); }
+    });
+    q('#ssc-many-go').click();
+    await __wait(1000);
+    return 'many';
+  }
+  if (n === 3) {
+    const inp = q('#ssc-game-q');
+    inp.value = 'dota';
+    inp.dispatchEvent(new Event('input'));
+    await __wait(600);
+    const sug = q('#ssc-game-suggest .ssc-btn');
+    if (sug) { sug.click(); await __wait(1000); }
+    return 'rank';
+  }
+  return 'unknown';
+};
+
+if (!center.init(host)) { document.title = 'INIT_FAIL'; throw new Error('init failed'); }
+(async () => {
+  await core.ready;
+  await core.refreshRoster();
+  core.startLevelJob(() => {});
+  core.startLibraryIndexJob(() => {});
+  const waitJob = () => new Promise((resolve) => {
+    const t = setInterval(() => { if (!core.libraryJobState().running && !core.levelJobState().running) { clearInterval(t); resolve(); } }, 120);
+  });
+  await waitJob();
+  // 给本人也种两条成就行（画像「成就品味」维要有数据可画）
+  await core.fetchAchPage(MINE, 570);
+  await core.fetchAchPage(MINE, 730);
+  await center.open();
+  window.__SSC_READY__ = true;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "steam-social-nexus",
+  "version": "4.44.0",
+  "private": true,
+  "description": "Steam 好友动态美化与社交中心分析：瀑布流、7 维社交大盘、成就墙、好友排行与游戏比对",
+  "license": "LicenseRef-MITNC-1.0",
+  "scripts": {
+    "test": "node test/run-all.js"
+  }
+}

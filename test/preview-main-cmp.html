@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>好友对比 tab 预览 · steam-activity-modern v4.11.0</title>
+<style>
+html,body{margin:0;height:100%;background:#171a21}
+:root{--sf-bg:#1b2838;--sf-bg2:#171a21;--sf-card:rgba(23,26,33,.8);--sf-border:rgba(255,255,255,.06);--sf-hover:rgba(255,255,255,.08);--sf-text:#c7d5e0;--sf-dim:#8f98a0;--sf-accent:#66c0f4;--sf-green:#4caf50;--sf-orange:#ff9800;--sf-radius:12px;--sf-shadow:0 2px 12px rgba(0,0,0,.2);--sf-transition:all .3s ease;--sf-purple:#8b5cf6;--sf-rose:#f43f5e;--sf-amber:#f59e0b;--sf-blue:#3b82f6;--sf-blue-strong:#2563eb;--sf-fp-bg-card:rgba(30,41,59,0.95);--sf-fp-border:rgba(102,192,244,0.2);--sf-fp-border-focus:rgba(102,192,244,0.5);--sf-fp-text-primary:#f8fafc;--sf-fp-text-secondary:#94a3b8;--sf-fp-text-dim:#64748b;--sf-fp-blue:#66c0f4;--sf-fp-blue-strong:#3b82f6;--sf-fp-green:#10b981;--sf-fp-green-text:#34d399;--sf-fp-purple:#8b5cf6;--sf-fp-purple-text:#c084fc;--sf-fp-amber:#f59e0b;--sf-fp-amber-text:#fbbf24;--sf-fp-rose:#f43f5e;--sf-fp-rose-text:#f87171;--sf-fp-radius:14px;--sf-fp-shadow:0 10px 40px rgba(0,0,0,0.5);--sf-fp-transition:all 0.25s cubic-bezier(0.4,0,0.2,1);--sf-popup-w:420px;--sf-lib-w:780px;--sf-lib-h:80vh}
+#sf-fa-panel{position:fixed!important;top:0!important;right:0!important;width:var(--sf-popup-w)!important;max-width:96vw!important;height:100vh!important;background:rgba(17,24,39,0.98)!important;border-left:1px solid var(--sf-fp-border)!important;box-shadow:-12px 0 50px rgba(0,0,0,0.6)!important;z-index:10000!important;display:flex!important;flex-direction:column;transform:translateX(100%)!important;transition:transform .35s cubic-bezier(0.4,0,0.2,1)!important;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--sf-fp-text-primary);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}#sf-fa-panel.sfp-open{transform:translateX(0)!important}.sf-fa-header{background:linear-gradient(135deg,rgba(139,92,246,0.18) 0%,rgba(15,23,42,0.85) 100%);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--sf-fp-border);flex-shrink:0;position:relative;overflow:hidden}.sf-fa-header::after{content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(139,92,246,0.15) 0%,transparent 70%);pointer-events:none}.sf-fa-title{font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;position:relative;z-index:1;min-width:0;flex:1;overflow:hidden}.sf-fa-title .sf-fa-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(139,92,246,0.4);flex-shrink:0}.sf-fa-title .sf-fa-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sf-fa-close{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.06);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s ease;color:#94a3b8;position:relative;z-index:1;flex-shrink:0}.sf-fa-close:hover{background:rgba(244,63,94,0.18);color:var(--sf-fp-rose-text)}.sf-fa-close svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none}.sf-fa-tabs{display:flex;align-items:center;gap:2px;padding:6px 8px;background:rgba(15,23,42,0.5);border-bottom:1px solid var(--sf-fp-border);flex-shrink:0}.sf-fa-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 8px;border-radius:6px;background:transparent;border:none;color:var(--sf-fp-text-secondary);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap}.sf-fa-tab:hover{background:rgba(255,255,255,0.05);color:#fff}.sf-fa-tab.active{background:linear-gradient(135deg,rgba(139,92,246,0.25) 0%,rgba(139,92,246,0.1) 100%);color:var(--sf-fp-purple-text)}.sf-fa-tab svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;flex-shrink:0}.sf-fa-body{flex:1;overflow-y:auto;padding:12px;scrollbar-width:thin;scrollbar-color:rgba(139,92,246,0.3) transparent}.sf-fa-body::-webkit-scrollbar{width:5px}.sf-fa-body::-webkit-scrollbar-thumb{background:rgba(139,92,246,0.3);border-radius:3px}.sf-fa-body::-webkit-scrollbar-track{background:transparent}.sf-fa-loading{text-align:center;padding:40px 16px;color:var(--sf-fp-text-secondary);font-size:12px}.sf-fa-loading-spinner{width:28px;height:28px;border:3px solid rgba(139,92,246,0.2);border-top-color:var(--sf-fp-purple);border-radius:50%;animation:sf-spin .8s linear infinite;margin:0 auto 10px}
+.sf-fa-hero{background:linear-gradient(135deg,rgba(59,130,246,0.12) 0%,rgba(15,23,42,0.7) 100%);border:1px solid rgba(102,192,244,0.25);border-radius:var(--sf-fp-radius);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;position:relative;overflow:hidden}.sf-fa-hero::before{content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(59,130,246,0.15) 0%,transparent 70%);pointer-events:none}.sf-fa-hero-avatar{position:relative;width:64px;height:64px;flex-shrink:0}.sf-fa-hero-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2.5px solid rgba(102,192,244,0.4);box-shadow:0 4px 14px rgba(59,130,246,0.2)}.sf-fa-hero-info{flex:1;min-width:0;position:relative;z-index:1}.sf-fa-hero-name{font-size:15px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px}.sf-fa-hero-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--sf-fp-text-secondary)}.sf-fa-hero-meta .sf-fp-tag{margin:0}.sf-fa-stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}.sf-fa-stat{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;text-align:center;transition:var(--sf-fp-transition)}.sf-fa-stat:hover{background:rgba(255,255,255,0.06);transform:translateY(-1px)}.sf-fa-stat-val{font-size:16px;font-weight:700;color:#fff;line-height:1.2}.sf-fa-stat-lbl{font-size:10px;color:var(--sf-fp-text-secondary);margin-top:2px}.sf-fa-stat.games .sf-fa-stat-val{color:#60a5fa}.sf-fa-stat.level .sf-fa-stat-val{color:var(--sf-fp-amber-text)}.sf-fa-stat.playtime .sf-fa-stat-val{color:var(--sf-fp-green-text)}.sf-fa-stat.banned .sf-fa-stat-val{color:var(--sf-fp-rose-text)}.sf-fa-section{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;margin-bottom:10px}.sf-fa-section-title{font-size:12px;font-weight:700;color:#fff;margin-bottom:8px;display:flex;align-items:center;gap:5px}.sf-fa-section-title svg{width:14px;height:14px;stroke:var(--sf-fp-purple-text);stroke-width:2;fill:none}.sf-fa-section-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px;border-top:1px solid rgba(255,255,255,0.04)}.sf-fa-section-row:first-of-type{border-top:none}.sf-fa-section-key{color:var(--sf-fp-text-secondary)}.sf-fa-section-val{color:#fff;font-weight:600}.sf-fa-link-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sf-fa-link-row .sf-fp-action{flex:1;min-width:100px;margin-top:0}
+.sf-fa-recent-list{display:flex;flex-direction:column;gap:4px}.sf-fa-cmp-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.sf-fa-cmp-kpi{text-align:center;padding:8px 6px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);transition:var(--sf-fp-transition)}.sf-fa-cmp-kpi:hover{transform:translateY(-1px)}.sf-fa-cmp-kpi.shared{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.15)}.sf-fa-cmp-kpi.mine{background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.15)}.sf-fa-cmp-kpi.theirs{background:rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.15)}.sf-fa-cmp-kpi.time{background:rgba(139,92,246,0.08);border-color:rgba(139,92,246,0.15)}.sf-fa-cmp-kpi-val{font-size:18px;font-weight:800;color:#fff;line-height:1.2}.sf-fa-cmp-kpi.shared .sf-fa-cmp-kpi-val{color:var(--sf-fp-green-text)}.sf-fa-cmp-kpi.mine .sf-fa-cmp-kpi-val{color:#60a5fa}.sf-fa-cmp-kpi.theirs .sf-fa-cmp-kpi-val{color:var(--sf-fp-rose-text)}.sf-fa-cmp-kpi.time .sf-fa-cmp-kpi-val{color:var(--sf-fp-purple-text)}.sf-fa-cmp-kpi-lbl{font-size:9px;color:var(--sf-fp-text-secondary);margin-top:2px;font-weight:500}.sf-fa-cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.sf-fa-cmp-card{display:flex;flex-direction:column;gap:4px;padding:6px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:8px;transition:all .2s ease;text-decoration:none!important;color:inherit!important}.sf-fa-cmp-card:hover{background:rgba(255,255,255,0.05);border-color:rgba(139,92,246,0.25);transform:translateY(-1px)}.sf-fa-cmp-cover{width:100%;height:61px;border-radius:5px;overflow:hidden;background:rgba(0,0,0,0.3)}.sf-fa-cmp-cover img{width:100%;height:100%;object-fit:cover;display:block}.sf-fa-cmp-name{font-size:10px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}.sf-fa-cmp-pt-row{display:flex;align-items:center;gap:3px;font-size:9px;flex-wrap:wrap}.sf-fa-cmp-pt{font-weight:600;padding:1px 4px;border-radius:3px}.sf-fa-cmp-pt.mine{background:rgba(59,130,246,0.12);color:#60a5fa}.sf-fa-cmp-pt.theirs{background:rgba(244,63,94,0.12);color:var(--sf-fp-rose-text)}.sf-fa-cmp-pt-sep{color:var(--sf-fp-text-dim);font-size:9px}.sf-fa-cmp-refresh-row{display:flex;justify-content:center;margin-top:10px}.sf-fa-cmp-refresh-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);color:var(--sf-fp-purple-text);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s ease}.sf-fa-cmp-refresh-btn:hover{background:rgba(139,92,246,0.2);border-color:rgba(139,92,246,0.4)}.sf-fa-cmp-refresh-btn:disabled{opacity:0.5;cursor:not-allowed}.sf-fa-cmp-refresh-btn svg{width:13px;height:13px;fill:currentColor;flex-shrink:0}.sf-fa-records-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.sf-fa-record-card{display:flex;flex-direction:column;gap:3px;padding:6px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:8px;transition:all .2s ease;text-decoration:none!important;color:inherit!important}.sf-fa-record-card:hover{background:rgba(255,255,255,0.05);border-color:rgba(139,92,246,0.2);transform:translateY(-1px)}.sf-fa-record-cover{width:100%;height:61px;border-radius:5px;overflow:hidden;background:rgba(0,0,0,0.3)}.sf-fa-record-cover img{width:100%;height:100%;object-fit:cover;display:block}.sf-fa-record-name{font-size:10px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sf-fa-record-stats{display:flex;justify-content:space-between;font-size:9px;color:var(--sf-fp-text-secondary)}.sf-fa-record-stats b{color:#fff;font-weight:700}.sf-fa-record-pct{font-size:9px;color:var(--sf-fp-text-secondary);text-align:center;padding-top:2px;border-top:1px solid rgba(255,255,255,0.04)}.sf-fa-mutual-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.sf-fa-mutual-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:8px;transition:all .2s ease;text-decoration:none!important;color:inherit!important}.sf-fa-mutual-item:hover{background:rgba(255,255,255,0.05);border-color:rgba(139,92,246,0.2);transform:translateY(-1px)}.sf-fa-mutual-avatar{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(139,92,246,0.2);object-fit:cover}.sf-fa-mutual-name{font-size:9px;color:var(--sf-fp-text-secondary);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.sf-date-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:10px;background:rgba(102,192,244,0.12);color:#66c0f4;font-size:10px;font-weight:600;white-space:nowrap}.sf-cv-optimize .blotter_block{content-visibility:auto;contain-intrinsic-size:200px 300px}.sf-cv-optimize .blotter_block:hover{content-visibility:visible}.sf-wf-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}.sf-wf-refresh{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.06);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s ease;color:#94a3b8;flex-shrink:0}.sf-wf-refresh:hover{background:rgba(102,192,244,0.18);color:#66c0f4}.sf-wf-refresh:disabled{opacity:0.4;cursor:not-allowed}.sf-wf-refresh svg{width:14px;height:14px;fill:currentColor}.sf-wf-cache-badge{display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(245,158,11,0.15);color:var(--sf-fp-amber-text);font-size:9px;font-weight:600;margin-left:4px}
+.sf-fa-cmp-kpi{position:relative;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:4px}.sf-fa-cmp-kpi-ico{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.sf-fa-cmp-kpi-ico svg{width:14px;height:14px;stroke:#fff;stroke-width:2;fill:none}.sf-fa-cmp-kpi.shared .sf-fa-cmp-kpi-ico{background:linear-gradient(135deg,#10b981,#34d399);box-shadow:0 4px 12px rgba(16,185,129,.3)}.sf-fa-cmp-kpi.mine .sf-fa-cmp-kpi-ico{background:linear-gradient(135deg,#3b82f6,#60a5fa);box-shadow:0 4px 12px rgba(59,130,246,.3)}.sf-fa-cmp-kpi.theirs .sf-fa-cmp-kpi-ico{background:linear-gradient(135deg,#f43f5e,#fb7185);box-shadow:0 4px 12px rgba(244,63,94,.3)}.sf-fa-cmp-kpi.time .sf-fa-cmp-kpi-ico{background:linear-gradient(135deg,#8b5cf6,#a78bfa);box-shadow:0 4px 12px rgba(139,92,246,.3)}.sf-fa-cmp-overview{display:flex;gap:16px;align-items:center;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:12px 14px;margin-bottom:12px;flex-wrap:wrap}.sf-fa-cmp-venn{flex-shrink:0;margin:0 auto}.sf-fa-cmp-venn svg{display:block;width:212px;height:auto}.sf-fa-cmp-venn .vc{fill:rgba(59,130,246,0.15);stroke:#3b82f6;stroke-width:1.6;stroke-dasharray:264;stroke-dashoffset:264;animation:sf-cmp-draw 1.1s ease forwards}.sf-fa-cmp-venn .vc.r{fill:rgba(244,63,94,0.15);stroke:#f43f5e;animation-delay:.15s}.sf-fa-cmp-venn .vl{fill:rgba(16,185,129,0.55);stroke:#34d399;stroke-width:1.4;stroke-dasharray:130;stroke-dashoffset:130;animation:sf-cmp-draw 1s ease .4s forwards}.sf-fa-cmp-venn text{fill:#e2e8f0;font-size:11px;font-weight:800;text-anchor:middle}.sf-fa-cmp-venn text.l{font-size:9.5px;fill:#94a3b8;font-weight:600}@keyframes sf-cmp-draw{to{stroke-dashoffset:0}}.sf-fa-cmp-overview-mid{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}.sf-fa-cmp-overlap{display:flex;height:12px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,0.05)}.sf-fa-cmp-overlap i{display:block;height:100%;transition:width .9s cubic-bezier(.22,1,.36,1)}.sf-fa-cmp-overlap i.mine{background:linear-gradient(90deg,#3b82f6,#60a5fa)}.sf-fa-cmp-overlap i.shared{background:linear-gradient(90deg,#10b981,#34d399)}.sf-fa-cmp-overlap i.theirs{background:linear-gradient(90deg,#f43f5e,#fb7185)}.sf-fa-cmp-overview-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--sf-fp-text-secondary)}.sf-fa-cmp-overview-legend span{display:inline-flex;align-items:center;gap:5px}.sf-fa-cmp-overview-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;flex-shrink:0}.sf-fa-cmp-overview-legend b{color:#fff;font-weight:700}.sf-fa-cmp-bars{display:flex;flex-direction:column;gap:3px;margin-top:1px}.sf-fa-cmp-bar{display:flex;align-items:center;gap:4px;font-size:9px}.sf-fa-cmp-bar-lbl{width:14px;text-align:right;font-weight:700;color:var(--sf-fp-text-secondary);flex-shrink:0}.sf-fa-cmp-bar-track{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.06);overflow:hidden;min-width:20px}.sf-fa-cmp-bar-track i{display:block;height:100%;border-radius:2px;width:0;transition:width .6s cubic-bezier(.22,1,.36,1)}.sf-fa-cmp-bar.mine .sf-fa-cmp-bar-track i{background:linear-gradient(90deg,#3b82f6,#60a5fa)}.sf-fa-cmp-bar.theirs .sf-fa-cmp-bar-track i{background:linear-gradient(90deg,#f43f5e,#fb7185)}.sf-fa-cmp-bar b{font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;flex-shrink:0;width:36px;text-align:right}.sf-fa-cmp-cover{position:relative;overflow:hidden}.sf-fa-cmp-cover img{transition:transform .25s ease}.sf-fa-cmp-card:hover .sf-fa-cmp-cover img{transform:scale(1.06)}.sf-fa-cmp-card:hover{border-color:rgba(102,192,244,0.3)}
+</style>
+</head>
+<body>
+<script>
+'use strict';
+const ICONS = {
+  compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4L12 12 3.5 7.4"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>',
+  friends: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
+  chartBar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>',
+};
+undefined
+
+// ============ 样例对比数据 ============
+const FALLBACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="184" height="69"><rect width="184" height="69" rx="8" fill="#16202e"/><path d="M92 16l16 12v18l-16 10-16-10V28z" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round"/></svg>');
+const cap = (appid) => 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + appid + '/capsule_231x87.jpg';
+const shared = [
+  { appid: 570, name: 'Dota 2', myPlaytime: 90000, friendPlaytime: 50000 },
+  { appid: 730, name: 'Counter-Strike 2', myPlaytime: 50000, friendPlaytime: 33000 },
+  { appid: 1245620, name: 'ELDEN RING', myPlaytime: 30000, friendPlaytime: 15000 },
+  { appid: 230290, name: 'Happy Wheels', myPlaytime: 15000, friendPlaytime: 900 },
+];
+const myOnly = [
+  { appid: 271590, name: 'GTA V', myPlaytime: 55000 },
+  { appid: 108600, name: 'Starbound', myPlaytime: 30000 },
+  { appid: 322330, name: "Don't Starve Together", myPlaytime: 26000 },
+  { appid: 105600, name: 'Terraria', myPlaytime: 22000 },
+  { appid: 255710, name: 'Cities: Skylines', myPlaytime: 18000 },
+  { appid: 251570, name: '7 Days to Die', myPlaytime: 12000 },
+  { appid: 387990, name: 'SAO Utils 2', myPlaytime: 9000 },
+  { appid: 236390, name: 'EU IV', myPlaytime: 9000 },
+  { appid: 2933620, name: 'TBH: Task Bar Hero', myPlaytime: 8000 },
+  { appid: 1091500, name: 'Sakura Dungeon', myPlaytime: 4000 },
+  { appid: 1174180, name: '神都夜行录', myPlaytime: 2400 },
+  { appid: 35450, name: 'BikeKing', myPlaytime: 700 },
+];
+const friendOnly = [
+  { appid: 427520, name: 'Factorio', friendPlaytime: 60000 },
+  { appid: 238960, name: 'Path of Exile', friendPlaytime: 45000 },
+  { appid: 413150, name: 'Stardew Valley', friendPlaytime: 28000 },
+  { appid: 632360, name: 'DEATH OR ALIVE Xtreme', friendPlaytime: 7000 },
+];
+for (let i = 0; i < 30; i++) {
+  friendOnly.push({ appid: 9000100 + i, name: '独占游戏 ' + String(i + 5).padStart(2, '0'), friendPlaytime: 500 + i * 733 });
+}
+const cmp = {
+  sharedCount: shared.length,
+  myOnlyCount: myOnly.length,
+  friendOnlyCount: friendOnly.length,
+  myTotalMinutes: shared.reduce((s, g) => s + g.myPlaytime, 0) + myOnly.reduce((s, g) => s + g.myPlaytime, 0),
+  friendTotalMinutes: shared.reduce((s, g) => s + g.friendPlaytime, 0) + friendOnly.reduce((s, g) => s + g.friendPlaytime, 0),
+  shared, myOnly, friendOnly,
+};
+
+// ============ 面板结构（复刻 ensureFaPanel） ============
+const panel = document.createElement('div');
+panel.id = 'sf-fa-panel';
+panel.className = 'sfp-open';
+panel.innerHTML = `
+  <div class="sf-fa-header">
+    <div class="sf-fa-title"><span>动态</span></div>
+    <button class="sf-fa-close" aria-label="关闭">${ICONS.close}</button>
+  </div>
+  <div class="sf-fa-tabs">
+    <button class="sf-fa-tab">${ICONS.activity}<span>概览</span></button>
+    <button class="sf-fa-tab">${ICONS.library}<span>游戏库</span></button>
+    <button class="sf-fa-tab active">${ICONS.compare}<span>对比</span></button>
+    <button class="sf-fa-tab">${ICONS.chartBar}<span>分析</span></button>
+  </div>
+  <div class="sf-fa-body" id="sf-fa-body"></div>
+`;
+document.body.appendChild(panel);
+const body = panel.querySelector('#sf-fa-body');
+
+// ============ 对比正文（复刻 renderFaCompare） ============
+const kpiGrid = document.createElement('div');
+kpiGrid.className = 'sf-fa-cmp-kpi-grid';
+const myH = (cmp.myTotalMinutes / 60).toFixed(1);
+const fH = (cmp.friendTotalMinutes / 60).toFixed(1);
+kpiGrid.innerHTML = `
+  <div class="sf-fa-cmp-kpi shared">
+    <div class="sf-fa-cmp-kpi-ico">${ICONS.compare}</div>
+    <div class="sf-fa-cmp-kpi-val">${cmp.sharedCount}</div>
+    <div class="sf-fa-cmp-kpi-lbl">共同游戏</div>
+  </div>
+  <div class="sf-fa-cmp-kpi mine">
+    <div class="sf-fa-cmp-kpi-ico">${ICONS.library}</div>
+    <div class="sf-fa-cmp-kpi-val">${cmp.myOnlyCount}</div>
+    <div class="sf-fa-cmp-kpi-lbl">我独有</div>
+  </div>
+  <div class="sf-fa-cmp-kpi theirs">
+    <div class="sf-fa-cmp-kpi-ico">${ICONS.friends}</div>
+    <div class="sf-fa-cmp-kpi-val">${cmp.friendOnlyCount}</div>
+    <div class="sf-fa-cmp-kpi-lbl">他独有</div>
+  </div>
+  <div class="sf-fa-cmp-kpi time">
+    <div class="sf-fa-cmp-kpi-ico">${ICONS.clock}</div>
+    <div class="sf-fa-cmp-kpi-val" style="font-size:14px">${myH}h / ${fH}h</div>
+    <div class="sf-fa-cmp-kpi-lbl">我 / 他 总时长</div>
+  </div>
+`;
+body.appendChild(kpiGrid);
+
+const ovSec = document.createElement('div');
+ovSec.className = 'sf-fa-cmp-overview';
+ovSec.id = 'sf-fa-cmp-overview';
+body.appendChild(ovSec);
+function renderCmpOverview() {
+  const cmpTotal = cmp.myOnlyCount + cmp.sharedCount + cmp.friendOnlyCount || 1;
+  const myLib = cmp.myOnlyCount + cmp.sharedCount;
+  const frLib = cmp.friendOnlyCount + cmp.sharedCount;
+  ovSec.innerHTML =
+    cmpVennSvg(myLib, cmp.sharedCount, frLib) +
+    '<div class="sf-fa-cmp-overview-mid">' +
+      '<div class="sf-fa-cmp-overlap">' +
+        '<i class="mine" data-w="' + (cmp.myOnlyCount / cmpTotal * 100).toFixed(1) + '"></i>' +
+        '<i class="shared" data-w="' + (cmp.sharedCount / cmpTotal * 100).toFixed(1) + '"></i>' +
+        '<i class="theirs" data-w="' + (cmp.friendOnlyCount / cmpTotal * 100).toFixed(1) + '"></i>' +
+      '</div>' +
+      '<div class="sf-fa-cmp-overview-legend">' +
+        '<span><i style="background:#3b82f6"></i>我独有 <b>' + cmp.myOnlyCount + '</b></span>' +
+        '<span><i style="background:#10b981"></i>共同 <b>' + cmp.sharedCount + '</b></span>' +
+        '<span><i style="background:#f43f5e"></i>TA 独有 <b>' + cmp.friendOnlyCount + '</b></span>' +
+        '<span><i style="background:#60a5fa"></i>我的库 <b>' + myLib + '</b> 款</span>' +
+        '<span><i style="background:#fb7185"></i>TA 的库 <b>' + frLib + '</b> 款</span>' +
+      '</div>' +
+    '</div>';
+  requestAnimationFrame(() => {
+    ovSec.querySelectorAll('[data-w]').forEach((b) => {
+      b.style.width = Math.max(0, Math.min(100, Number(b.dataset.w) || 0)) + '%';
+    });
+  });
+}
+renderCmpOverview();
+
+const dimRow = document.createElement('div');
+dimRow.className = 'sf-fa-subcats';
+const dims = [
+  { key: 'shared', label: '都有 (' + cmp.sharedCount + ')', icon: ICONS.activity },
+  { key: 'mine', label: '我独有 (' + cmp.myOnlyCount + ')', icon: ICONS.library },
+  { key: 'theirs', label: '他独有 (' + cmp.friendOnlyCount + ')', icon: ICONS.shield },
+];
+let activeDim = 'shared';
+const dimBtns = [];
+dims.forEach((d, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'sf-fa-subcat' + (i === 0 ? ' active' : '');
+  btn.innerHTML = d.icon + '<span>' + d.label + '</span>';
+  btn.addEventListener('click', () => {
+    activeDim = d.key;
+    dimBtns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDimList();
+  });
+  dimBtns.push(btn);
+  dimRow.appendChild(btn);
+});
+body.appendChild(dimRow);
+
+const listEl = document.createElement('div');
+listEl.id = 'sf-fa-cmp-list';
+body.appendChild(listEl);
+
+const PAGE_SIZE = 30;
+let currentPage = 1;
+function cmpBarHtml(label, side, minutes, max) {
+  const pct = Math.max(0, Math.min(100, minutes / max * 100));
+  const txt = minutes > 0 ? (minutes / 60).toFixed(1) + 'h' : '未玩';
+  return '<div class="sf-fa-cmp-bar ' + side + '"><span class="sf-fa-cmp-bar-lbl">' + label + '</span><span class="sf-fa-cmp-bar-track"><i data-w="' + pct.toFixed(1) + '"></i></span><b>' + txt + '</b></div>';
+}
+function renderDimList() {
+  let games;
+  if (activeDim === 'shared') games = [...cmp.shared].sort((a, b) => (b.myPlaytime + b.friendPlaytime) - (a.myPlaytime + a.friendPlaytime));
+  else if (activeDim === 'mine') games = [...cmp.myOnly].sort((a, b) => b.myPlaytime - a.myPlaytime);
+  else games = [...cmp.friendOnly].sort((a, b) => b.friendPlaytime - a.friendPlaytime);
+
+  listEl.innerHTML = '';
+  const totalPages = Math.max(1, Math.ceil(games.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = games.slice(start, start + PAGE_SIZE);
+  const grid = document.createElement('div');
+  grid.className = 'sf-fa-cmp-grid';
+
+  let pageMax = 1;
+  if (activeDim === 'shared') pageItems.forEach((g) => { pageMax = Math.max(pageMax, g.myPlaytime + g.friendPlaytime); });
+  else if (activeDim === 'mine') pageItems.forEach((g) => { pageMax = Math.max(pageMax, g.myPlaytime || 0); });
+  else pageItems.forEach((g) => { pageMax = Math.max(pageMax, g.friendPlaytime || 0); });
+
+  pageItems.forEach((g) => {
+    const card = document.createElement('a');
+    card.className = 'sf-fa-cmp-card';
+    card.href = 'https://store.steampowered.com/app/' + g.appid;
+    card.target = '_blank';
+    card.rel = 'noopener';
+    let barsHtml = '';
+    if (activeDim === 'shared') {
+      barsHtml = '<div class="sf-fa-cmp-bars">' + cmpBarHtml('我', 'mine', g.myPlaytime, pageMax) + cmpBarHtml('他', 'theirs', g.friendPlaytime, pageMax) + '</div>';
+    } else if (activeDim === 'mine') {
+      barsHtml = '<div class="sf-fa-cmp-bars">' + cmpBarHtml('我', 'mine', g.myPlaytime, pageMax) + '</div>';
+    } else {
+      barsHtml = '<div class="sf-fa-cmp-bars">' + cmpBarHtml('他', 'theirs', g.friendPlaytime, pageMax) + '</div>';
+    }
+    card.innerHTML = `
+      <div class="sf-fa-cmp-cover"><img src="${cap(g.appid)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK}'"></div>
+      <div class="sf-fa-cmp-name">${g.name}</div>
+      ${barsHtml}
+    `;
+    grid.appendChild(card);
+  });
+  listEl.appendChild(grid);
+  requestAnimationFrame(() => {
+    listEl.querySelectorAll('.sf-fa-cmp-bar-track i[data-w]').forEach((b) => {
+      b.style.width = Math.max(0, Math.min(100, Number(b.dataset.w) || 0)) + '%';
+    });
+  });
+
+  if (totalPages > 1) {
+    const pagi = document.createElement('div');
+    pagi.className = 'sf-fa-pagination';
+    const prevBtn = document.createElement('button');
+    prevBtn.className = 'sf-fa-page-btn';
+    prevBtn.textContent = '‹';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderDimList(); } });
+    pagi.appendChild(prevBtn);
+    const info = document.createElement('span');
+    info.className = 'sf-fa-page-info';
+    info.textContent = currentPage + ' / ' + totalPages;
+    pagi.appendChild(info);
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'sf-fa-page-btn';
+    nextBtn.textContent = '›';
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderDimList(); } });
+    pagi.appendChild(nextBtn);
+    listEl.appendChild(pagi);
+  }
+}
+renderDimList();
+
+const refreshRow = document.createElement('div');
+refreshRow.className = 'sf-fa-cmp-refresh-row';
+const refreshBtn = document.createElement('button');
+refreshBtn.className = 'sf-fa-cmp-refresh-btn';
+refreshBtn.innerHTML = ICONS.refresh + '<span>刷新对比数据</span>';
+refreshRow.appendChild(refreshBtn);
+body.appendChild(refreshRow);
+
+// ============ 视觉验证阶段驱动器 ============
+window.__wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+window.__stage = async (n) => {
+  if (n === 0) { body.scrollTop = 0; return 'shared'; }
+  dimBtns[n === 1 ? 1 : 2].click();
+  await __wait(800);
+  return n === 1 ? 'mine' : 'theirs';
+};
+window.__SSC_READY__ = true;
+</script>
+</body>
+</html>

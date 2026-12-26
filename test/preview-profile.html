@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>SSC 玩家画像预览夹具</title>
+<style>html,body{margin:0;height:100%;background:#0b0f16}</style>
+<script src="../libs/steam-social-core.lib.js"></script>
+<script src="../libs/steam-social-center.lib.js"></script>
+</head>
+<body>
+<script>
+'use strict';
+// ============ 模拟 Steam Web API：只为画像页准备数据 ============
+const MINE = '76561190000000001';
+const DAY = 86400000;
+const now = Date.now();
+
+// 目录：[appid, 中文名, 原价¥, 现价¥, 折扣%, 好评率, 评测量]
+const CATALOG = [
+  [101, '死亡回归', 414, 414, 0, 92, 54000],
+  [102, '《地平线 西之绝境™》完整版', 414, 414, 0, 94, 88000],
+  [103, '麻布仔大冒险', 414, 414, 0, 96, 21000],
+  [104, '地球防卫军6', 398, 398, 0, 91, 15000],
+  [105, 'Re:从零开始的异世界生活', 365, 365, 0, 93, 32000],
+  [106, '妖精的尾巴', 349, 349, 0, 95, 12000],
+  [107, 'EA SPORTS™ 《Madden NFL 25》', 348, 348, 0, 62, 9000],
+  [108, '神秘海域:盗贼传奇合辑', 345, 345, 0, 94, 68000],
+  [109, '牧场物语 橄榄镇与希望的...', 319, 319, 0, 89, 4200],
+  [110, '最终幻想12: 黄道纪元', 318, 318, 0, 93, 9800],
+  [111, 'Gal*Gun Returns', 316, 316, 0, 97, 3600],
+  [112, '使命召唤13: 无限战争', 298, 298, 0, 61, 26000],
+  [113, '生化危机: 抵抗', 298, 298, 0, 66, 19000],
+  [114, '卡普空街机合集2', 298, 298, 0, 95, 3100],
+  [115, '看门狗: 军团', 298, 298, 0, 84, 22000],
+  [116, '黑神话:悟空', 268, 268, 0, 96, 190000],
+  [117, '艾尔登法环', 298, 298, 0, 97, 480000],
+  [118, '博德之门3', 298, 298, 0, 98, 360000],
+  [119, '赛博朋克2077', 299, 199, 33, 91, 320000],
+  [120, '巫师3:狂猎', 199, 99, 50, 98, 620000],
+  [121, '空洞骑士', 97, 97, 0, 99, 82000],
+  [122, '蔚蓝', 68, 68, 0, 99, 120000],
+  [123, '极乐迪斯科', 148, 148, 0, 97, 96000],
+  [124, '星露谷物语', 98, 49, 50, 98, 540000],
+  [125, '泰拉瑞亚', 67, 67, 0, 99, 460000],
+  [126, '恐鬼症', 128, 128, 0, 98, 78000],
+  [127, '杀戮尖塔', 124, 62, 50, 98, 210000],
+  [128, '黑暗之魂3', 298, 298, 0, 95, 180000],
+  [129, '只狼', 198, 198, 0, 97, 230000],
+  [130, '鬼泣5', 328, 198, 40, 93, 140000],
+  [131, '女神异闻录5 皇家版', 399, 399, 0, 98, 52000],
+  [132, '血源诅咒', 198, 198, 0, 96, 210000],
+  [133, '生化危机2 重制版', 298, 298, 0, 96, 96000],
+  [134, '极限竞速:地平线5', 299, 299, 0, 92, 44000],
+  [135, '文明6', 199, 199, 0, 94, 260000],
+  [136, '传送门2', 99, 99, 0, 98, 390000],
+  [137, '求生之路2', 45, 45, 0, 96, 240000],
+  [138, '反恐精英2', 68, 68, 0, 94, 380000],
+  [139, '求生之路', 45, 45, 0, 95, 310000],
+  [140, '彩虹六号围攻', 168, 84, 50, 87, 96000],
+  [141, '漫威蜘蛛侠2', 419, 419, 0, 94, 72000],
+  [142, '最后生还者2', 349, 349, 0, 95, 280000],
+  [143, '地平线 死亡之海', 429, 429, 0, 93, 34000],
+  [144, '星球大战绝地陨落', 299, 299, 0, 91, 62000],
+  [145, '极限竞速:地平线4', 199, 199, 0, 90, 88000],
+  [146, '古墓丽影', 199, 199, 0, 92, 46000],
+  [147, '生化危机3 重制版', 298, 298, 0, 94, 24000],
+  [148, '怪物猎人:世界', 298, 298, 0, 95, 120000],
+  [149, '光环:无限', 199, 199, 0, 62, 13000],
+  [150, '死亡空间2', 199, 199, 0, 90, 42000],
+  [151, '看门狗2', 199, 199, 0, 91, 48000],
+  [152, '刺客信条:奥德赛', 298, 298, 0, 92, 88000],
+  [153, '极品飞车:热力', 288, 288, 0, 80, 3400],
+  [154, '消逝的光芒2', 328, 328, 0, 75, 2900],
+];
+
+// 游玩时长（分钟）：0 = 未开封
+const PLAYTIME = {
+  101: 0, 102: 0, 103: 0, 104: 0, 105: 0, 106: 0, 107: 0, 108: 0, 109: 0,
+  110: 0, 111: 0, 112: 0, 113: 0, 114: 0, 115: 0, 116: 0, 117: 0, 118: 0,
+  119: 0, 120: 42, 121: 168, 122: 33, 123: 640, 124: 5100, 125: 2600,
+  126: 120, 127: 310, 128: 1240, 129: 780, 130: 96, 131: 210, 132: 540,
+  133: 1800, 134: 45, 135: 220, 136: 20, 137: 0, 138: 35000, 139: 900,
+  140: 260, 141: 30, 142: 0, 143: 0, 144: 700, 145: 12, 146: 0, 147: 0,
+  148: 0, 149: 0, 150: 55, 151: 0, 152: 900, 153: 0, 154: 0,
+};
+const RECENT2W = {
+  138: 420, 124: 180, 125: 96, 128: 150, 133: 240, 123: 60, 129: 90,
+  139: 120, 144: 45, 152: 30, 135: 20, 132: 15, 127: 40,
+};
+
+const CATALOG_BY_ID = new Map(CATALOG.map((row) => [row[0], row]));
+const GAMES = CATALOG.map((row) => ({
+  appid: row[0],
+  name: row[1],
+  playtime_forever: PLAYTIME[row[0]] || 0,
+  playtime_2weeks: RECENT2W[row[0]] || 0,
+  img_icon_url: '',
+  rtime_last_played: (PLAYTIME[row[0]] || 0) > 0 ? Math.floor((now - 3 * DAY) / 1000) : 0,
+}));
+
+function route(urlStr) {
+  const url = new URL(urlStr, 'https://store.steampowered.com');
+  // 价格：IStoreBrowseService/GetItems
+  if (url.pathname.includes('GetItems')) {
+    const input = JSON.parse(decodeURIComponent(url.searchParams.get('input_json')));
+    const items = [];
+    input.ids.forEach((entry) => {
+      const row = CATALOG_BY_ID.get(entry.appid);
+      if (!row) return;
+      items.push({
+        appid: row[0], name: row[1], type: 0, is_free: false, success: 1,
+        best_purchase_option: {
+          final_price_in_cents: Math.round(row[3] * 100),
+          original_price_in_cents: Math.round(row[2] * 100),
+          discount_pct: row[4] || 0,
+        },
+      });
+    });
+    return { response: { store_items: items } };
+  }
+  // 评测：store.steampowered.com/appreviews/<appid>
+  if (url.pathname.includes('/appreviews/')) {
+    const appid = Number(url.pathname.split('/appreviews/')[1]);
+    const row = CATALOG_BY_ID.get(appid);
+    if (!row) return { success: true, query_summary: {} };
+    const total = row[6];
+    const positive = Math.round(total * row[5] / 100);
+    return {
+      success: true,
+      query_summary: {
+        total_positive: positive,
+        total_negative: total - positive,
+        total_reviews: total,
+        review_score: 9,
+        review_score_desc: 'Overwhelmingly Positive',
+      },
+    };
+  }
+  if (url.pathname.includes('GetOwnedGames')) {
+    return { response: { game_count: GAMES.length, games: GAMES } };
+  }
+  if (url.pathname.includes('GetRecentlyPlayedGames')) {
+    return { response: { games: GAMES.filter((g) => g.playtime_2weeks > 0) } };
+  }
+  if (url.pathname.includes('GetFriendList')) {
+    return { friendslist: { friends: [{ steamid: MINE, friend_since: Math.floor((now - 900 * DAY) / 1000) }] } };
+  }
+  if (url.pathname.includes('GetPlayerSummaries')) {
+    return { response: { players: [{ steamid: MINE, personaname: '我自己', avatarfull: '', loccountrycode: 'CN', personastate: 0, gameextrainfo: '' }] } };
+  }
+  return {};
+}
+
+const host = {
+  apiVersion: 1,
+  getApiKey: () => 'PREVIEW_KEY',
+  getMySteamId: () => MINE,
+  openFriend: () => {},
+  showToast: (msg, type) => console.log('toast', type, msg),
+  gmFetchJson: (url) => Promise.resolve(route(url)),
+};
+
+const core = window.SteamSocialCore;
+const center = window.SteamSocialCenter;
+if (!center.init(host)) { document.title = 'INIT_FAIL'; throw new Error('init failed'); }
+(async () => {
+  await core.ready;
+  await core.refreshRoster();
+  core.putGames(MINE, GAMES, GAMES.length);
+  // 价格与评测都走真实链路（mock 掉了 HTTP），这样页面数据是真的
+  core.startPriceJob(MINE, null);
+  await new Promise((r) => setTimeout(r, 200));
+  const dust = core.profileDustRank(MINE, 60);
+  core.startReviewJob(dust.items.map((i) => i.appid), null);
+  await new Promise((r) => setTimeout(r, 400));
+  await center.open();
+  // 切到画像页
+  document.querySelector('.ssc-top .ssc-tab[data-page="profile"]').click();
+  await new Promise((r) => setTimeout(r, 400));
+  window.__SSC_READY__ = true;
+})();
+</script>
+</body>
+</html>
